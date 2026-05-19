@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Wolof ↔ English Quiz</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:#0f1117;min-height:100vh;min-height:100dvh;color:#fff;overflow-x:hidden;}
+#app{max-width:500px;width:100%;margin:0 auto;padding:16px 16px 40px;display:flex;flex-direction:column;gap:14px;}
+
+/* HOME */
+.home-header{text-align:center;padding:30px 0 12px;}
+.home-flag{font-size:40px;margin-bottom:8px;}
+.home-title{font-size:26px;font-weight:800;margin:0 0 4px;background:linear-gradient(90deg,#4ade80,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.home-sub{color:rgba(255,255,255,0.4);font-size:13px;}
+.home-badge{display:inline-block;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.35);padding:5px 14px;border-radius:16px;font-size:10px;font-weight:700;letter-spacing:1.5px;margin-bottom:10px;}
+
+.quiz-card{display:flex;align-items:center;gap:14px;padding:16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px;cursor:pointer;text-align:left;transition:transform .12s;-webkit-user-select:none;user-select:none;}
+.quiz-card:active{transform:scale(0.97);}
+.quiz-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.quiz-info{display:flex;flex-direction:column;gap:2px;flex:1;}
+.quiz-name{font-size:16px;font-weight:700;}
+.quiz-desc{color:rgba(255,255,255,0.45);font-size:12px;line-height:1.3;}
+.quiz-arrow{color:rgba(255,255,255,0.15);font-size:18px;}
+
+.section-label{color:rgba(255,255,255,0.25);font-size:11px;font-weight:700;letter-spacing:1.5px;margin:8px 0 -4px 4px;}
+
+.home-footer{color:rgba(255,255,255,0.15);font-size:10px;text-align:center;margin-top:12px;line-height:1.4;}
+
+/* LEVEL SELECT */
+.levels-header{text-align:center;padding:10px 0;}
+.levels-title{font-size:22px;font-weight:800;}
+.levels-sub{color:rgba(255,255,255,0.4);font-size:13px;}
+.level-card{display:flex;align-items:center;gap:14px;padding:16px;background:rgba(255,255,255,0.04);border:1px solid;border-radius:14px;cursor:pointer;text-align:left;transition:transform .12s;}
+.level-card:active{transform:scale(0.97);}
+.level-dot{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#0a0a0a;flex-shrink:0;}
+.level-info{display:flex;flex-direction:column;gap:2px;flex:1;}
+.level-name{font-size:15px;font-weight:700;}
+.level-sub{color:rgba(255,255,255,0.45);font-size:12px;}
+.level-count{color:rgba(255,255,255,0.2);font-size:11px;}
+
+/* QUIZ */
+.q-header{display:flex;align-items:center;width:100%;gap:8px;}
+.q-back{background:rgba(255,255,255,0.06);border:none;color:#fff;font-size:16px;padding:6px 11px;border-radius:9px;cursor:pointer;}
+.q-badge{padding:4px 10px;border-radius:14px;font-size:11px;font-weight:700;}
+.q-right{margin-left:auto;display:flex;gap:12px;align-items:center;}
+.q-score{color:#4ade80;font-size:14px;font-weight:700;}
+.q-num{color:rgba(255,255,255,0.25);font-size:12px;}
+.pbar{width:100%;height:3px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;}
+.pfill{height:100%;border-radius:2px;transition:width .35s ease;}
+
+.qcard{width:100%;background:rgba(255,255,255,0.03);border-radius:16px;padding:20px 18px;border:1px solid rgba(255,255,255,0.05);display:flex;flex-direction:column;gap:16px;}
+.qprompt{color:rgba(255,255,255,0.4);font-size:12px;text-align:center;}
+.qtag{display:inline-block;background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.3);padding:3px 9px;border-radius:7px;font-size:10px;font-weight:600;letter-spacing:.8px;margin-bottom:4px;}
+.wbox{background:rgba(255,255,255,0.025);border:1px solid;border-radius:13px;padding:20px 16px;text-align:center;}
+.wtxt{font-size:21px;font-weight:700;margin:0 0 6px;line-height:1.3;}
+.whint{color:rgba(255,255,255,0.28);font-size:12px;font-style:italic;line-height:1.3;}
+
+.opts{display:flex;flex-direction:column;gap:8px;}
+.obtn{display:flex;align-items:center;gap:11px;padding:13px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:10px;cursor:pointer;text-align:left;transition:all .15s;-webkit-user-select:none;user-select:none;}
+.obtn:active{transform:scale(0.98);}
+.obtn.dis{pointer-events:none;}
+.obtn.ok{background:rgba(74,222,128,0.12);border-color:rgba(74,222,128,0.35);}
+.obtn.no{background:rgba(248,113,113,0.12);border-color:rgba(248,113,113,0.35);}
+.obtn.dim{opacity:.3;}
+.olet{color:rgba(255,255,255,0.2);font-size:11px;font-weight:700;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:rgba(255,255,255,0.03);flex-shrink:0;}
+.otxt{font-size:14px;font-weight:500;line-height:1.35;}
+
+.ebox{display:flex;align-items:flex-start;gap:9px;padding:12px;background:rgba(255,255,255,0.02);border-radius:10px;border:1px solid rgba(255,255,255,0.04);animation:fi .25s ease;}
+.eico{font-size:16px;flex-shrink:0;}
+.etxt{color:rgba(255,255,255,0.6);font-size:12px;line-height:1.45;}
+.nbtn{padding:12px 20px;border:none;border-radius:10px;color:#0a0a0a;font-size:14px;font-weight:700;cursor:pointer;align-self:center;min-width:140px;text-align:center;animation:fi .25s ease;}
+.nbtn:active{transform:scale(0.96);}
+
+/* RESULT */
+.remoji{font-size:48px;text-align:center;}
+.rtitle{font-size:24px;font-weight:700;text-align:center;}
+.srow{display:flex;align-items:baseline;justify-content:center;gap:3px;}
+.sbig{font-size:48px;font-weight:800;}
+.sslash{color:rgba(255,255,255,0.2);font-size:26px;}
+.stot{color:rgba(255,255,255,0.35);font-size:26px;font-weight:600;}
+.spct{color:rgba(255,255,255,0.3);font-size:14px;text-align:center;}
+.rmsg{color:rgba(255,255,255,0.5);font-size:14px;text-align:center;line-height:1.4;}
+.rbtns{display:flex;flex-direction:column;gap:9px;align-items:center;}
+.abtn{padding:12px 26px;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;min-width:190px;text-align:center;}
+.abtn:active{transform:scale(0.96);}
+
+@keyframes fi{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ══════════════════════════════════════
+// QUIZ 1: TENSE IDENTIFICATION
+// ══════════════════════════════════════
+const T1L1=[
+{w:"Ma ngui liggéey.",h:"(liggéey = to work)",c:"Present Continuous",o:["Present Continuous","Past Simple","Future Simple"],e:'"Ma ngui" = I am (here and now) → I\'m working.'},
+{w:"Maa ngi dem.",h:"(dem = to go)",c:"Present Continuous",o:["Present Continuous","Past Simple","Future Simple"],e:'"Maa ngi" = I am (here and now) → I\'m going.'},
+{w:"Maa ngi lekk.",h:"(lekk = to eat)",c:"Present Continuous",o:["Future Simple","Present Continuous","Past Perfect"],e:'"Maa ngi" = I am → I\'m eating.'},
+{w:"Mu ngi ñów.",h:"(ñów = to come)",c:"Present Continuous",o:["Present Continuous","Past Simple","Future Simple"],e:'"Mu ngi" = he/she is → He/she is coming.'},
+{w:"Maa ngi togg.",h:"(togg = to cook)",c:"Present Continuous",o:["Past Simple","Present Continuous","Future Simple"],e:'"Maa ngi" = I am → I\'m cooking.'},
+{w:"Damay liggéey bess bu nekk.",h:"(bess bu nekk = every day)",c:"Present Simple",o:["Present Simple","Past Simple","Future Simple"],e:'"Damay" = I regularly → I work every day.'},
+{w:"Damay lekk.",h:"(lekk = to eat)",c:"Present Simple",o:["Present Simple","Past Continuous","Future Simple"],e:'"Damay" = I usually → I eat (habitually).'},
+{w:"Damay jàng.",h:"(jàng = to study)",c:"Present Simple",o:["Past Simple","Present Simple","Present Continuous"],e:'"Damay" = I regularly → I study.'},
+{w:"Dafay liggéey.",h:"(liggéey = to work)",c:"Present Simple",o:["Present Continuous","Present Simple","Past Simple"],e:'"Dafay" = he/she regularly → He/she works.'},
+{w:"Dafay togg.",h:"(togg = to cook)",c:"Present Simple",o:["Future Simple","Past Continuous","Present Simple"],e:'"Dafay" = he/she regularly → He/she cooks.'},
+{w:"Di na liggéey.",h:"(liggéey = to work)",c:"Future Simple",o:["Present Simple","Past Simple","Future Simple"],e:'"Di na" = he/she will → He/she will work.'},
+{w:"Dinaa dem.",h:"(dem = to go)",c:"Future Simple",o:["Present Simple","Future Simple","Past Simple"],e:'"Dinaa" = I will → I will go.'},
+{w:"Dinaa lekk.",h:"(lekk = to eat)",c:"Future Simple",o:["Past Perfect","Present Continuous","Future Simple"],e:'"Dinaa" = I will → I will eat.'},
+{w:"Dinaa liggéey.",h:"(liggéey = to work)",c:"Future Simple",o:["Present Perfect","Past Simple","Future Simple"],e:'"Dinaa" = I will → I will work.'},
+{w:"Dinañu dem.",h:"(dem = to go)",c:"Future Simple",o:["Past Simple","Present Continuous","Future Simple"],e:'"Dinañu" = we/they will → We/they will go.'},
+{w:"Dem naa.",h:"(dem = to go)",c:"Present Perfect",o:["Present Perfect","Future Simple","Present Simple"],e:'"naa" = I already → I have gone.'},
+{w:"Lekk naa.",h:"(lekk = to eat)",c:"Present Perfect",o:["Future Simple","Present Perfect","Present Continuous"],e:'"naa" = I already → I have eaten.'},
+{w:"Jàng naa.",h:"(jàng = to study)",c:"Present Perfect",o:["Present Perfect","Past Simple","Future Simple"],e:'"naa" = I already → I have studied.'},
+{w:"Duma dem.",h:"(dem = to go)",c:"Future Simple (negative)",o:["Present Simple","Future Simple (negative)","Past Simple"],e:'"Duma" = I will not → I won\'t go.'},
+{w:"Waxuma.",h:"(wax = to speak)",c:"Past Simple (negative)",o:["Present Simple","Future Simple","Past Simple (negative)"],e:'"-uma" = I did not → I didn\'t speak.'},
+];
+const T1L2=[
+{w:"Dama doon liggéey.",h:"(liggéey = to work)",c:"Past Continuous",o:["Present Continuous","Past Continuous","Future Simple"],e:'"Dama doon" = I was doing → I was working.'},
+{w:"Dama doon lekk.",h:"(lekk = to eat)",c:"Past Continuous",o:["Past Continuous","Present Perfect","Future Simple"],e:'"Dama doon" = I was doing → I was eating.'},
+{w:"Dama doon jàng.",h:"(jàng = to study)",c:"Past Continuous",o:["Present Simple","Past Continuous","Future Continuous"],e:'"Dama doon" = I was doing → I was studying.'},
+{w:"Liggéey na dembeu.",h:"(dembeu = yesterday)",c:"Past Simple",o:["Present Perfect","Past Simple","Future Simple"],e:'"na dembeu" = yesterday → He/she worked yesterday.'},
+{w:"Dem na dembeu.",h:"(dembeu = yesterday)",c:"Past Simple",o:["Past Simple","Present Continuous","Past Perfect"],e:'"na dembeu" = yesterday → He/she went yesterday.'},
+{w:"Liggéey na ba pare.",h:"(ba pare = already finished)",c:"Present Perfect",o:["Past Simple","Present Perfect","Future Perfect"],e:'"na ba pare" = already done → Has already worked.'},
+{w:"Lekk na ba pare.",h:"(ba pare = already finished)",c:"Present Perfect",o:["Present Perfect","Past Continuous","Future Simple"],e:'"na ba pare" = already done → Has already eaten.'},
+{w:"Ma dem.",h:"(dem = to go)",c:"Past Simple (narrative)",o:["Future Simple","Present Continuous","Past Simple (narrative)"],e:'"Ma" = I (then)... → I went (narrative).'},
+{w:"Ma jàng, ma lekk, ma dem.",h:"(sequence)",c:"Past Simple (narrative)",o:["Present Simple","Future Simple","Past Simple (narrative)"],e:'"Ma" repeated → I studied, ate, and left.'},
+{w:"Liggéeyoon na.",h:"(liggéey = to work)",c:"Past Perfect",o:["Present Perfect","Past Perfect","Future Simple"],e:'"-oon" = further past → He/she had worked.'},
+{w:"Demoon naa.",h:"(dem = to go)",c:"Past Perfect",o:["Present Simple","Past Perfect","Future Simple"],e:'"-oon naa" = I had → I had gone.'},
+{w:"Lekkoon na.",h:"(lekk = to eat)",c:"Past Perfect",o:["Past Perfect","Present Continuous","Future Perfect"],e:'"-oon" = further past → He/she had eaten.'},
+{w:"Mu ngi togg.",h:"(togg = to cook)",c:"Present Continuous",o:["Past Simple","Present Continuous","Past Perfect"],e:'"Mu ngi" = he/she is → He/she is cooking.'},
+{w:"Damay wax.",h:"(wax = to speak)",c:"Present Simple",o:["Past Continuous","Present Simple","Future Simple"],e:'"Damay" = I regularly → I speak.'},
+{w:"Dama doon wax.",h:"(wax = to speak)",c:"Past Continuous",o:["Present Simple","Past Continuous","Present Perfect"],e:'"Dama doon" = I was doing → I was speaking.'},
+{w:"Di na dem.",h:"(dem = to go)",c:"Future Simple",o:["Future Simple","Past Simple","Present Perfect"],e:'"Di na" = he/she will → He/she will go.'},
+{w:"Togg na dembeu.",h:"(dembeu = yesterday)",c:"Past Simple",o:["Present Perfect","Past Simple","Future Simple"],e:'"na dembeu" = yesterday → He/she cooked yesterday.'},
+{w:"Wax naa.",h:"(wax = to speak)",c:"Present Perfect",o:["Future Simple","Present Perfect","Past Continuous"],e:'"naa" = I already → I have spoken.'},
+{w:"Toggoon na.",h:"(togg = to cook)",c:"Past Perfect",o:["Past Perfect","Present Simple","Future Continuous"],e:'"-oon" = further past → He/she had cooked.'},
+{w:"Dafay jàng.",h:"(jàng = to study)",c:"Present Simple",o:["Present Continuous","Future Simple","Present Simple"],e:'"Dafay" = he/she regularly → He/she studies.'},
+];
+const T1L3=[
+{w:"Dina ma fekk may liggéey.",h:"(liggéey = to work)",c:"Future Continuous",o:["Future Simple","Future Continuous","Past Continuous"],e:'"Dina ma fekk may" = will find me doing → I\'ll be working.'},
+{w:"Dina ma fekk may lekk.",h:"(lekk = to eat)",c:"Future Continuous",o:["Present Perfect","Past Simple","Future Continuous"],e:'"Dina ma fekk may" → I\'ll be eating.'},
+{w:"Dina ma fekk may jàng.",h:"(jàng = to study)",c:"Future Continuous",o:["Future Continuous","Present Continuous","Past Perfect"],e:'"Dina ma fekk may" → I\'ll be studying.'},
+{w:"Dina la fekk muy togg.",h:"(togg = to cook)",c:"Future Continuous",o:["Past Continuous","Future Continuous","Present Simple"],e:'"Dina la fekk muy" → He/she will be cooking.'},
+{w:"Bobou ba légui ma ngui liggéey.",h:"(bobou ba légui = since then)",c:"Present Perfect Continuous",o:["Present Perfect Continuous","Past Simple","Future Simple"],e:'"Bobou ba légui ma ngui" = since then till now → I\'ve been working.'},
+{w:"Bobou ba légui ma ngui jàng.",h:"(jàng = to study)",c:"Present Perfect Continuous",o:["Past Continuous","Future Continuous","Present Perfect Continuous"],e:'"Bobou ba légui" → I\'ve been studying.'},
+{w:"Bobou ba légui mu ngui lekk.",h:"(lekk = to eat)",c:"Present Perfect Continuous",o:["Present Perfect Continuous","Present Simple","Past Perfect"],e:'"Bobou ba légui mu ngui" → He/she has been eating.'},
+{w:"Liggéeyoon na.",h:"(liggéey = to work)",c:"Past Perfect",o:["Present Perfect","Past Perfect","Past Continuous"],e:'"-oon" = further past → He/she had worked.'},
+{w:"Dama doon liggéey.",h:"(liggéey = to work)",c:"Past Continuous",o:["Past Continuous","Present Perfect Continuous","Future Continuous"],e:'"Dama doon" → I was working. Not "I\'ve been".'},
+{w:"Ma ngui liggéey.",h:"(liggéey = to work)",c:"Present Continuous",o:["Present Continuous","Present Perfect Continuous","Past Continuous"],e:'"Ma ngui" = right now → I\'m working.'},
+{w:"Liggéey na ba pare.",h:"(ba pare = finished)",c:"Present Perfect",o:["Present Perfect","Present Perfect Continuous","Past Perfect"],e:'"na ba pare" = done → Has already worked.'},
+{w:"Di na liggéey.",h:"(liggéey = to work)",c:"Future Simple",o:["Future Simple","Future Continuous","Present Simple"],e:'"Di na" → He/she will work. Not "will be working".'},
+{w:"Damay lekk bess bu nekk.",h:"(bess bu nekk = every day)",c:"Present Simple",o:["Present Continuous","Present Simple","Present Perfect"],e:'"Damay" + every day → I eat every day.'},
+{w:"Dem na dembeu.",h:"(dembeu = yesterday)",c:"Past Simple",o:["Past Perfect","Present Perfect","Past Simple"],e:'"na dembeu" → Went yesterday. Not "had gone".'},
+{w:"Demoon naa.",h:"(dem = to go)",c:"Past Perfect",o:["Past Simple","Past Perfect","Present Perfect"],e:'"-oon" → I had gone. Deeper past.'},
+{w:"Dina ma fekk may dem.",h:"(dem = to go)",c:"Future Continuous",o:["Future Simple","Past Continuous","Future Continuous"],e:'"Dina ma fekk may" → I\'ll be going.'},
+{w:"Bobou ba légui ma ngui togg.",h:"(togg = to cook)",c:"Present Perfect Continuous",o:["Present Continuous","Present Perfect Continuous","Past Continuous"],e:'"Bobou ba légui" → I\'ve been cooking.'},
+{w:"Waxoon naa.",h:"(wax = to speak)",c:"Past Perfect",o:["Past Perfect","Present Perfect","Past Simple"],e:'"-oon naa" → I had spoken.'},
+{w:"Dina la fekk muy wax.",h:"(wax = to speak)",c:"Future Continuous",o:["Present Simple","Future Continuous","Past Perfect"],e:'"Dina la fekk muy" → He/she will be speaking.'},
+{w:"Bobou ba légui mu ngui dem.",h:"(dem = to go)",c:"Present Perfect Continuous",o:["Future Continuous","Past Simple","Present Perfect Continuous"],e:'"Bobou ba légui mu ngui" → Has been going.'},
+];
+
+// ══════════════════════════════════════
+// QUIZ 2: DIRECT TRANSLATION
+// ══════════════════════════════════════
+const tenseBoard=[
+["Ma ngui {V}.","I'm {v}ing."],
+["Dama doon {V}.","I was {v}ing."],
+["Damay {V} bess bu nekk.","I {v} every day."],
+["{Vc} na dembeu.","I {vp} yesterday."],
+["{Vc} na ba pare.","I've already {vpp}."],
+["Bobou ba légui ma ngui {V}.","I've been {v}ing."],
+["{Vc}oon na.","I had {vpp}."],
+["Di na {V}.","I'll {v}."],
+["Dina ma fekk may {V}.","I'll be {v}ing."]
+];
+const vList=[
+{v:"liggéey",ing:"working",base:"work",past:"worked",pp:"worked",cap:"Liggéey"},
+{v:"lekk",ing:"eating",base:"eat",past:"ate",pp:"eaten",cap:"Lekk"},
+{v:"dem",ing:"going",base:"go",past:"went",pp:"gone",cap:"Dem"},
+{v:"jàng",ing:"studying",base:"study",past:"studied",pp:"studied",cap:"Jàng"},
+{v:"togg",ing:"cooking",base:"cook",past:"cooked",pp:"cooked",cap:"Togg"},
+{v:"wax",ing:"speaking",base:"speak",past:"spoke",pp:"spoken",cap:"Wax"},
+{v:"bind",ing:"writing",base:"write",past:"wrote",pp:"written",cap:"Bind"},
+];
+const tLabels=["Present Continuous","Past Continuous","Present Simple","Past Simple","Present Perfect","Present Perfect Continuous","Past Perfect","Future Simple","Future Continuous"];
+function makeW(tmpl,vb){return tmpl.replace(/\{V\}/g,vb.v).replace(/\{Vc\}/g,vb.cap).replace(/\{v\}ing/g,vb.ing).replace(/\{v\}/g,vb.base).replace(/\{vp\}/g,vb.past).replace(/\{vpp\}/g,vb.pp);}
+function buildT2(vIdxs,tIdxs,dir){
+const qs=[];
+vIdxs.forEach(vi=>{tIdxs.forEach(ti=>{
+const vb=vList[vi];const wol=makeW(tenseBoard[ti][0],vb);const eng=makeW(tenseBoard[ti][1],vb);
+const wt=tIdxs.filter(x=>x!==ti);sh(wt);
+const w1e=makeW(tenseBoard[wt[0]][dir==="w2e"?1:0],vb);
+const w2e=makeW(tenseBoard[wt[1]][dir==="w2e"?1:0],vb);
+if(dir==="w2e"){qs.push({w:wol,h:"("+vb.v+" = to "+vb.base+")",c:eng,o:sh([eng,w1e,w2e]),e:tLabels[ti]+" → "+wol+" = "+eng,tag:"WOLOF → ENGLISH"});}
+else{qs.push({w:eng,h:"("+vb.v+" = to "+vb.base+")",c:wol,o:sh([wol,makeW(tenseBoard[wt[0]][0],vb),makeW(tenseBoard[wt[1]][0],vb)]),e:tLabels[ti]+" → "+eng+" = "+wol,tag:"ENGLISH → WOLOF"});}
+});});
+return sh(qs).slice(0,20);
+}
+
+// ══════════════════════════════════════
+// QUIZ 3: DAILY SENTENCES
+// ══════════════════════════════════════
+const D1=[
+{w:"Yàlla, fajaru bi jot na!",h:"🌅 Morning",c:"Oh God, it's time for the morning prayer!",o:["Oh God, it's time for the morning prayer!","Oh God, it's already dark!","Oh God, the food is ready!"],e:"Fajaru = dawn prayer. Jot na = it's time."},
+{w:"Maa ngi lekk ndekki.",h:"🍳 Kitchen — breakfast",c:"I'm having breakfast.",o:["I'm having breakfast.","I'm cooking lunch.","I'm making dinner."],e:"Maa ngi lekk = I'm eating. Ndekki = breakfast."},
+{w:"Attaya bi pare na?",h:"🍵 Living room",c:"Is the tea ready?",o:["Is the tea ready?","Do you want coffee?","Where is the sugar?"],e:"Attaya = Senegalese tea. Pare na = is it ready?"},
+{w:"Sëtël naa néeg bi.",h:"🧹 Home — cleaning",c:"I cleaned the room.",o:["I cleaned the room.","I painted the room.","I locked the room."],e:"Sëtël = to clean. Néeg bi = the room."},
+{w:"Togg naa ceeb bu jën.",h:"🍚 Kitchen — cooking",c:"I cooked rice with fish.",o:["I cooked rice with fish.","I bought some fish.","I'm eating at a restaurant."],e:"Togg naa = I cooked. Ceeb bu jën = thiéboudienne."},
+{w:"Xale yi dañuy fo.",h:"👶 Courtyard",c:"The children are playing.",o:["The children are sleeping.","The children are playing.","The children are eating."],e:"Xale yi = the children. Dañuy fo = are playing."},
+{w:"Naan naa café.",h:"☕ Kitchen",c:"I drank coffee.",o:["I drank coffee.","I made juice.","I bought milk."],e:"Naan naa = I drank. Café = coffee."},
+{w:"Jox ma sama telefon bi.",h:"📱 Home",c:"Give me my phone.",o:["Give me my phone.","Where's my phone?","My phone is broken."],e:"Jox ma = give me. Sama telefon bi = my phone."},
+{w:"Fey naa facture bi.",h:"💰 Home — bills",c:"I paid the bill.",o:["I received the bill.","I paid the bill.","I lost the bill."],e:"Fey naa = I paid. Facture bi = the bill."},
+{w:"Dama bëgg naan ndox.",h:"💧 Thirsty",c:"I want to drink water.",o:["I want to drink water.","I need to buy water.","The water is finished."],e:"Dama bëgg = I want. Naan ndox = drink water."},
+{w:"Sama yaay maa ngi togg.",h:"👩‍🍳 Kitchen",c:"My mother is cooking.",o:["My mother is cooking.","My mother is sleeping.","My mother went out."],e:"Sama yaay = my mother. Maa ngi togg = is cooking."},
+{w:"Ñëw ngeen lekk!",h:"🍽️ Lunchtime",c:"Come eat, everyone!",o:["Come eat, everyone!","The food is not ready.","Who wants to cook?"],e:"Ñëw ngeen = come (plural). Lekk = eat."},
+{w:"Tëdd naa tuuti.",h:"😴 Afternoon rest",c:"I took a short nap.",o:["I went for a walk.","I took a short nap.","I watched TV."],e:"Tëdd naa = I lay down. Tuuti = a little."},
+{w:"Taal naa lampu bi.",h:"💡 Evening",c:"I turned on the light.",o:["I turned off the light.","I turned on the light.","I changed the bulb."],e:"Taal naa = I turned on. Lampu bi = the light."},
+{w:"Sama baay demoon na liggéey.",h:"👨 Morning",c:"My father had gone to work.",o:["My father is at work.","My father had gone to work.","My father will go to work."],e:"Sama baay = my father. Demoon na = had gone."},
+{w:"Dina ma tëdd gannaaw.",h:"🌙 Night",c:"I'll sleep later.",o:["I slept well.","I'll sleep later.","I can't sleep."],e:"Dina ma tëdd = I will sleep. Gannaaw = later."},
+{w:"Tey jàkka la.",h:"📅 Day of the week",c:"Today is Friday.",o:["Today is Friday.","Today is Monday.","Today is a holiday."],e:"Tey = today. Jàkka = Friday."},
+{w:"Defar naa sama bët.",h:"🪥 Morning routine",c:"I washed my face.",o:["I brushed my teeth.","I washed my face.","I combed my hair."],e:"Defar = to fix/clean. Sama bët = my face."},
+{w:"Tutël naa radio bi.",h:"📻 Evening",c:"I turned off the radio.",o:["I turned on the radio.","I turned off the radio.","I fixed the radio."],e:"Tutël naa = I turned off. Radio bi = the radio."},
+{w:"Laaj naa ndox mi tàng.",h:"🚿 Bathroom",c:"I checked and the water is hot.",o:["I need cold water.","I checked and the water is hot.","There's no water today."],e:"Laaj naa = I checked. Ndox mi = water. Tàng = hot."},
+];
+const D2=[
+{w:"Naata la?",h:"🛒 Market",c:"How much is it?",o:["How much is it?","What is this?","Where is it?"],e:"Naata la = how much? Essential market phrase!"},
+{w:"Dafa seer lool!",h:"🛒 Bargaining",c:"It's too expensive!",o:["It's too expensive!","It's very cheap!","It's good quality!"],e:"Dafa seer = expensive. Lool = too much."},
+{w:"Wañi ko tuuti.",h:"🛒 Negotiating",c:"Lower the price a little.",o:["Give me two.","Lower the price a little.","I'll come back tomorrow."],e:"Wañi ko = reduce it. Tuuti = a little."},
+{w:"Jënd naa jën ak leguim.",h:"🛒 Groceries",c:"I bought fish and vegetables.",o:["I bought fish and vegetables.","I sold fish.","I cooked fish."],e:"Jënd naa = I bought. Jën = fish. Leguim = vegetables."},
+{w:"Fan la gare bi nekk?",h:"🚌 Directions",c:"Where is the bus station?",o:["Where is the bus station?","When does the bus leave?","How much is the ticket?"],e:"Fan la = where is. Gare bi = the station."},
+{w:"Maa ngi jàkk taxi.",h:"🚕 Street",c:"I'm waiting for a taxi.",o:["I'm driving a taxi.","I'm waiting for a taxi.","I took a taxi."],e:"Maa ngi jàkk = I'm waiting for."},
+{w:"Yóbbu ma Sandaga.",h:"🚕 Inside a taxi",c:"Take me to Sandaga.",o:["Take me to Sandaga.","I came from Sandaga.","Is this Sandaga?"],e:"Yóbbu ma = take me to. Sandaga = Dakar market."},
+{w:"Am na embouteillage bu mag.",h:"🚗 Traffic",c:"There's a big traffic jam.",o:["The road is empty.","There's a big traffic jam.","There was an accident."],e:"Am na = there is. Embouteillage bu mag = big jam."},
+{w:"Naka liggeey bi di dox?",h:"🤝 Greeting",c:"How is work going?",o:["How is work going?","Where do you work?","Are you looking for work?"],e:"Naka = how. Di dox = going/running."},
+{w:"Mangi dem marché.",h:"🚶 Leaving",c:"I'm going to the market.",o:["I'm going to the market.","I came from the market.","I'll go tomorrow."],e:"Mangi dem = I'm going. Marché = market."},
+{w:"Jox ma benn kilo mangue.",h:"🥭 Fruit seller",c:"Give me one kilo of mangoes.",o:["Give me one kilo of mangoes.","How much are the mangoes?","The mangoes aren't ripe."],e:"Jox ma = give me. Benn kilo = one kilo."},
+{w:"Balma, fan la pharmacie bi?",h:"💊 Asking for help",c:"Excuse me, where is the pharmacy?",o:["Excuse me, where is the pharmacy?","Is the pharmacy open?","Do you sell medicine?"],e:"Balma = excuse me. Fan la = where is."},
+{w:"Dafa tang tey.",h:"☀️ Weather",c:"It's hot today.",o:["It's cold today.","It's hot today.","It's going to rain."],e:"Dafa tang = it's hot. Tey = today."},
+{w:"Taw bi dina door.",h:"🌧️ Weather",c:"The rain is going to start.",o:["The rain stopped.","The rain is going to start.","It rained yesterday."],e:"Taw bi = the rain. Dina door = will start."},
+{w:"Dinaa ñëw suba.",h:"🤝 Goodbye",c:"I'll come tomorrow.",o:["I came yesterday.","I'll come tomorrow.","I'm coming now."],e:"Dinaa ñëw = I will come. Suba = tomorrow."},
+{w:"Jërëjëf, yal na Yàlla sàmm la.",h:"🙏 Thanking",c:"Thank you, may God protect you.",o:["Thank you, may God protect you.","Sorry, I didn't mean to.","Goodbye, see you tomorrow."],e:"Jërëjëf = thank you. Yal na Yàlla sàmm la = may God protect you."},
+{w:"Baal ma, gaaw naa.",h:"🏃 In a hurry",c:"Sorry, I'm in a hurry.",o:["Sorry, I'm lost.","Sorry, I'm in a hurry.","Sorry, I don't understand."],e:"Baal ma = sorry. Gaaw naa = I'm in a hurry."},
+{w:"Nanga def?",h:"👋 Meeting someone",c:"How are you?",o:["What's your name?","Where are you going?","How are you?"],e:"Nanga def = how are you? Most common greeting."},
+{w:"Kaay, ñëw ci sama oto bi.",h:"🚗 Offering a ride",c:"Come, get in my car.",o:["Come, get in my car.","My car is broken.","I need to wash my car."],e:"Kaay = come. Ñëw ci = get in. Sama oto bi = my car."},
+{w:"Maa ngi jënd telefon bu bees.",h:"📱 Shopping",c:"I'm buying a new phone.",o:["I'm buying a new phone.","I'm selling my phone.","I'm fixing my phone."],e:"Maa ngi jënd = I'm buying. Bu bees = new."},
+];
+const D3=[
+{w:"Maa ngi jàng sama cours.",h:"📖 School",c:"I'm studying my lessons.",o:["I'm studying my lessons.","I finished my exams.","I'm teaching a class."],e:"Maa ngi jàng = I'm studying. Sama cours = my lessons."},
+{w:"Examen bi dina am suba.",h:"📝 Test",c:"The exam will be tomorrow.",o:["The exam was yesterday.","The exam will be tomorrow.","The exam is cancelled."],e:"Examen bi = the exam. Dina am = will be. Suba = tomorrow."},
+{w:"Damay liggéey ci bureau bi.",h:"🏢 Office",c:"I work at the office.",o:["I work at the office.","I left the office.","I'm looking for an office."],e:"Damay liggéey = I work. Ci bureau bi = at the office."},
+{w:"Patron bi bëgg na réunion.",h:"🏢 Meeting",c:"The boss wants a meeting.",o:["The boss cancelled the meeting.","The boss wants a meeting.","The boss is not here."],e:"Patron bi = the boss. Bëgg na = wants. Réunion = meeting."},
+{w:"Sama contrat bi jeex na.",h:"💼 Contract",c:"My contract has ended.",o:["My contract has ended.","I signed a new contract.","My contract starts next week."],e:"Sama contrat bi = my contract. Jeex na = has ended."},
+{w:"Dama bëgg benn augmentation.",h:"💰 Salary",c:"I want a raise.",o:["I want a raise.","I got fired.","I received my salary."],e:"Dama bëgg = I want. Augmentation = raise."},
+{w:"Professeur bi wax na ñu bind.",h:"📝 School",c:"The teacher told us to write.",o:["The teacher is absent.","The teacher told us to write.","The teacher gave homework."],e:"Professeur bi = teacher. Wax na ñu = told us. Bind = write."},
+{w:"Retard naa tey.",h:"⏰ Late",c:"I'm late today.",o:["I arrived early.","I'm late today.","I'm leaving early."],e:"Retard naa = I'm late. Tey = today."},
+{w:"Dinaa woo la ci WhatsApp.",h:"📱 Plans",c:"I'll call you on WhatsApp.",o:["I'll call you on WhatsApp.","I sent you a message.","I deleted WhatsApp."],e:"Dinaa woo la = I will call you."},
+{w:"Ñëw nañu ci sama kër tey guddi.",h:"🏠 Invitation",c:"Come to my house tonight.",o:["I went to your house.","Come to my house tonight.","My house is far."],e:"Ñëw nañu = come. Ci sama kër = to my house. Tey guddi = tonight."},
+{w:"Ndax mën nga dimbali ma?",h:"🤝 Asking help",c:"Can you help me?",o:["Can you help me?","I don't need help.","Thanks for your help."],e:"Ndax mën nga = can you. Dimbali ma = help me."},
+{w:"Sama ordinateur bi dafa yàqu.",h:"💻 Tech problems",c:"My computer is broken.",o:["My computer is new.","My computer is broken.","I'm buying a computer."],e:"Dafa yàqu = it's broken."},
+{w:"Feebar naa, dinaa toog ci kër.",h:"🤒 Sick day",c:"I'm sick, I'll stay home.",o:["I'm sick, I'll stay home.","I'm feeling better.","I'm tired, I'll sleep early."],e:"Feebar naa = I'm sick. Dinaa toog ci kër = I'll stay home."},
+{w:"Maa ngi bind rapport bi.",h:"📄 Work",c:"I'm writing the report.",o:["I'm writing the report.","I finished the report.","I lost the report."],e:"Maa ngi bind = I'm writing. Rapport bi = the report."},
+{w:"Vakans bi jot na!",h:"🎉 End of term",c:"The vacation has arrived!",o:["The vacation is over.","The vacation has arrived!","The vacation is cancelled."],e:"Vakans bi = vacation. Jot na = has arrived."},
+{w:"Dama bëgg jàng anglais bu baax.",h:"🇬🇧 Motivation",c:"I want to learn English well.",o:["I speak English perfectly.","I want to learn English well.","I don't like English."],e:"Dama bëgg = I want. Jàng anglais bu baax = learn English well."},
+{w:"Sama téléphone bi dafa sonn.",h:"📱 Phone",c:"My phone battery is dead.",o:["My phone battery is dead.","My phone is ringing.","I lost my phone."],e:"Dafa sonn = it's tired/dead (battery)."},
+{w:"Ñu dem ci match bi.",h:"⚽ Weekend",c:"Let's go to the match.",o:["The match is cancelled.","Let's go to the match.","We watched yesterday."],e:"Ñu dem = let's go. Ci match bi = to the match."},
+{w:"Ba beneen yoon, inchallah.",h:"👋 Goodbye",c:"Until next time, God willing.",o:["I'll never come back.","Until next time, God willing.","See you in five minutes."],e:"Ba beneen yoon = until next time. Inchallah = God willing."},
+{w:"Maa ngi def stage ci benn entreprise.",h:"💼 Internship",c:"I'm doing an internship at a company.",o:["I own a company.","I'm doing an internship at a company.","I quit my job."],e:"Maa ngi def stage = doing an internship."},
+];
+
+// ══════════════════════════════════════
+// ENGINE
+// ══════════════════════════════════════
+function sh(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+const quizzes=[
+  {id:"tense",name:"Tense Identification",desc:"Wolof sentence → guess the English tense name",icon:"🎯",levels:[
+    {name:"Level 1",sub:"Present, Future & Perfect",color:"#4ade80",qs:T1L1},
+    {name:"Level 2",sub:"Past Tenses & Mixed",color:"#facc15",qs:T1L2},
+    {name:"Level 3",sub:"Continuous & Traps",color:"#f87171",qs:T1L3},
+  ]},
+  {id:"match",name:"Direct Translation",desc:"Wolof ↔ English sentence match",icon:"🔄",levels:[
+    {name:"Level 1",sub:"Wolof → English (basics)",color:"#4ade80",build:()=>buildT2([0,1,2,3],[0,2,3,7],"w2e")},
+    {name:"Level 2",sub:"Wolof → English (all tenses)",color:"#facc15",build:()=>buildT2([0,1,2,3,4,5],[0,1,2,3,4,5,6,7,8],"w2e")},
+    {name:"Level 3",sub:"English → Wolof (reverse!)",color:"#f87171",build:()=>buildT2([0,1,2,3,4,5,6],[0,1,2,3,4,5,6,7,8],"e2w")},
+  ]},
+  {id:"daily",name:"Daily Sentences",desc:"Real-life Wolof situations → English meaning",icon:"🗣️",levels:[
+    {name:"Level 1",sub:"🏠 Home & Daily Routine",color:"#4ade80",qs:D1},
+    {name:"Level 2",sub:"🚕 Market, Transport, Streets",color:"#facc15",qs:D2},
+    {name:"Level 3",sub:"💼 Work, School & Social",color:"#f87171",qs:D3},
+  ]},
+];
+
+let S={screen:"home",qi:0,li:0,qs:[],ci:0,sel:null,sc:0,ans:0};
+
+function goHome(){S={screen:"home",qi:0,li:0,qs:[],ci:0,sel:null,sc:0,ans:0};R();}
+function pickQuiz(qi){S.qi=qi;S.screen="levels";R();}
+function startLv(li){
+  const lv=quizzes[S.qi].levels[li];
+  S.li=li;S.qs=sh(lv.qs||lv.build());S.ci=0;S.sel=null;S.sc=0;S.ans=0;S.screen="quiz";R();
+}
+function selOpt(i){
+  if(S.sel!==null)return;
+  const opt=S.qs[S.ci].o[i];S.sel=opt;S.ans++;
+  if(opt===S.qs[S.ci].c)S.sc++;R();
+}
+function nxt(){
+  if(S.ci+1>=S.qs.length)S.screen="result";
+  else{S.ci++;S.sel=null;}R();
+}
+
+function R(){
+  const a=document.getElementById("app");
+  if(S.screen==="home")rHome(a);
+  else if(S.screen==="levels")rLevels(a);
+  else if(S.screen==="result")rResult(a);
+  else rQuiz(a);
+}
+
+function rHome(a){
+  let h=`<div class="menu-header"><div class="home-flag">🇸🇳</div><div class="home-badge">DAKAR AMERICAN ENGLISH ACADEMY</div><h1 class="home-title">Wolof ↔ English</h1><p class="home-sub">3 quizzes to master English through Wolof</p></div><div class="section-label">CHOOSE A QUIZ</div><div class="levels-grid">`;
+  quizzes.forEach((q,i)=>{
+    h+=`<div class="quiz-card" onclick="pickQuiz(${i})"><div class="quiz-icon" style="background:rgba(255,255,255,0.05)">${q.icon}</div><div class="quiz-info"><span class="quiz-name">${q.name}</span><span class="quiz-desc">${q.desc}</span></div><div class="quiz-arrow">→</div></div>`;
+  });
+  h+=`</div><p class="home-footer">9 levels • 180 questions<br>Based on the Keur Massar tense board</p>`;
+  a.innerHTML=h;
+}
+
+function rLevels(a){
+  const q=quizzes[S.qi];
+  let h=`<div class="q-header"><button class="q-back" onclick="goHome()">←</button><span style="font-size:22px">${q.icon}</span></div><div class="levels-header"><h2 class="levels-title">${q.name}</h2><p class="levels-sub">${q.desc}</p></div><div class="levels-grid">`;
+  q.levels.forEach((lv,i)=>{
+    h+=`<div class="level-card" style="border-color:${lv.color}44" onclick="startLv(${i})"><div class="level-dot" style="background:${lv.color}">${i+1}</div><div class="level-info"><span class="level-name" style="color:${lv.color}">${lv.name}</span><span class="level-sub">${lv.sub}</span><span class="level-count">20 questions</span></div></div>`;
+  });
+  h+=`</div>`;a.innerHTML=h;
+}
+
+function rQuiz(a){
+  const q=quizzes[S.qi];const lv=q.levels[S.li];const c=S.qs[S.ci];
+  const pct=((S.ci+1)/S.qs.length*100);const L=["A","B","C"];
+  let oh="";
+  c.o.forEach((opt,i)=>{
+    let cl="obtn";
+    if(S.sel!==null){cl+=" dis";if(opt===c.c)cl+=" ok";else if(opt===S.sel)cl+=" no";else cl+=" dim";}
+    oh+=`<div class="${cl}" onclick="selOpt(${i})"><span class="olet">${L[i]}</span><span class="otxt">${opt}</span></div>`;
+  });
+  let ex="";
+  if(S.sel!==null){
+    const ic=S.sel===c.c?"✅":"❌";
+    ex=`<div class="ebox"><span class="eico">${ic}</span><p class="etxt">${c.e}</p></div><button class="nbtn" style="background:${lv.color}" onclick="nxt()">${S.ci+1>=S.qs.length?"See Results":"Next →"}</button>`;
+  }
+  const tag=c.tag?`<span class="qtag">${c.tag}</span>`:"";
+  const hint=c.h||"";
+  a.innerHTML=`
+  <div class="q-header"><button class="q-back" onclick="goHome()">←</button><span class="q-badge" style="background:${lv.color}22;color:${lv.color}">${lv.name}</span><div class="q-right"><span class="q-score">${S.sc}/${S.ans}</span><span class="q-num">${S.ci+1}/${S.qs.length}</span></div></div>
+  <div class="pbar"><div class="pfill" style="width:${pct}%;background:${lv.color}"></div></div>
+  <div class="qcard">
+    <p class="qprompt">${tag}</p>
+    <div class="wbox" style="border-color:${lv.color}33"><p class="wtxt">${c.w}</p><p class="whint">${hint}</p></div>
+    <div class="opts">${oh}</div>${ex}
+  </div>`;
+}
+
+function rResult(a){
+  const lv=quizzes[S.qi].levels[S.li];const t=S.qs.length;
+  const p=Math.round(S.sc/t*100);const em=p>=80?"🔥":p>=50?"💪":"📚";
+  const msg=p>=80?"Maashallah! You nailed it!":p>=50?"Good progress! Jàng sa boole!":"Keep practicing! Bul jaaxle!";
+  let bt=`<button class="abtn" style="background:${lv.color};color:#0a0a0a" onclick="startLv(${S.li})">Retry ${lv.name}</button>`;
+  if(S.li<2&&p>=50){const nl=quizzes[S.qi].levels[S.li+1];bt+=`<button class="abtn" style="background:${nl.color};color:#0a0a0a" onclick="startLv(${S.li+1})">Next → ${nl.name}</button>`;}
+  bt+=`<button class="abtn" style="background:rgba(255,255,255,0.08);color:#fff" onclick="goHome()">← Home</button>`;
+  a.innerHTML=`<div class="qcard"><div class="remoji">${em}</div><h1 class="rtitle">${lv.name} Complete!</h1><div class="srow"><span class="sbig" style="color:${lv.color}">${S.sc}</span><span class="sslash">/</span><span class="stot">${t}</span></div><div class="spct">${p}%</div><p class="rmsg">${msg}</p><div class="rbtns">${bt}</div></div>`;
+}
+
+R();
+</script>
+</body>
+</html>
